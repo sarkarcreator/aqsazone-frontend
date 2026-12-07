@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -19,6 +20,22 @@ import {
 } from 'lucide-react';
 
 export const revalidate = 30;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const service = await getServiceBySlug(slug);
+  if (!service) return { title: 'Service Not Found | Aqsa Zone', robots: { index: false, follow: false } };
+
+  const title = `${service.name} | Aqsa Zone`;
+  const description = service.shortDescription || service.fullDescription || 'Explore professional digital services from Aqsa Zone.';
+  return {
+    title,
+    description,
+    alternates: { canonical: `/services/${encodeURIComponent(slug)}` },
+    openGraph: { title, description, type: 'website' },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
 
 export default async function ServiceDetailPage({
   params,
